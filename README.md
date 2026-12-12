@@ -10,6 +10,7 @@ Floor-plan structure extraction. A ResNet-UNet trained on [CubiCasa5K](https://g
 
 - **Python 3.11+** (the project pins 3.11.9 via `.python-version`).
 - **Cairo** — needed by `cairosvg` to rasterize the input SVGs. `pip` won't install this; grab it from your system package manager:
+  - Windows: the setup script below installs Cairo inside `.venv`.
   - macOS: `brew install cairo`
   - Debian/Ubuntu: `sudo apt install libcairo2`
 - A GPU is **not** required for inference. The server runs on CPU; `BUILDINGCV_DEVICE=cuda` (or `mps`) picks a different backend if available.
@@ -18,27 +19,27 @@ Floor-plan structure extraction. A ResNet-UNet trained on [CubiCasa5K](https://g
 
 ### Windows (PowerShell, x64)
 
-If setup is complete, run `.\dev.cmd` from the repository folder and open
-[the viewer](http://127.0.0.1:8000). Leave the terminal open and press Ctrl+C
-to stop the server. The launcher uses the project's virtual environment
-directly, so you can skip activation.
-
-For a fresh clone, run these commands once in the repository folder. They
-install Cairo and its native dependencies inside `.venv` using micromamba.
+**First run** — open PowerShell in the folder containing `dev.cmd`. The setup
+script installs Python dependencies, sets up Cairo with micromamba, and
+downloads the model. It reuses the virtual environment, Cairo and weights
+if they are already present. You can skip virtual environment activation.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[serve]"
+python .\scripts\setup_windows.py
+```
 
-curl.exe -fL https://micro.mamba.pm/api/micromamba/win-64/latest -o .venv\micromamba.tar.bz2
-tar.exe -xjf .venv\micromamba.tar.bz2 -C .venv Library/bin/micromamba.exe
-.\.venv\Library\bin\micromamba.exe create --no-rc -y -r "$PWD\.venv\mamba" -p "$PWD\.venv\cairo" -c conda-forge "cairo=1.18.4" "libfreetype6=2.14.*" "libzlib=1.3.1"
+**Start the viewer** — after setup succeeds, this is the only command you need.
 
-New-Item -ItemType Directory -Force weights | Out-Null
-curl.exe -fL https://huggingface.co/Yytsi/floorplan-to-3d-walls/resolve/main/best.safetensors -o weights\best.safetensors
-curl.exe -fL https://huggingface.co/Yytsi/floorplan-to-3d-walls/resolve/main/config.yaml -o weights\config.yaml
+```powershell
 .\dev.cmd
 ```
+
+Open [the viewer](http://127.0.0.1:8000). Leave the terminal open and press
+Ctrl+C there to stop the server. If the viewer is already running, just open
+the link. To use another port, set `$env:PORT = "8001"` before starting it.
+
+If setup reports a missing `cairo.dll` in an existing `.venv\cairo` folder,
+stop the viewer, rename just that folder to `cairo.backup`, and run setup again.
 
 ### macOS and Linux
 
