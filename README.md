@@ -10,11 +10,38 @@ Floor-plan structure extraction. A ResNet-UNet trained on [CubiCasa5K](https://g
 
 - **Python 3.11+** (the project pins 3.11.9 via `.python-version`).
 - **Cairo** — needed by `cairosvg` to rasterize the input SVGs. `pip` won't install this; grab it from your system package manager:
+  - Windows: the setup script below installs Cairo inside `.venv`.
   - macOS: `brew install cairo`
   - Debian/Ubuntu: `sudo apt install libcairo2`
 - A GPU is **not** required for inference. The server runs on CPU; `BUILDINGCV_DEVICE=cuda` (or `mps`) picks a different backend if available.
 
 ## Try it locally
+
+### Windows (PowerShell, x64)
+
+**First run** — open PowerShell in the folder containing `dev.cmd`. The setup
+script installs Python dependencies, sets up Cairo with micromamba, and
+downloads the model. It reuses the virtual environment, Cairo and weights
+if they are already present. You can skip virtual environment activation.
+
+```powershell
+python .\scripts\setup_windows.py
+```
+
+**Start the viewer** — after setup succeeds, this is the only command you need.
+
+```powershell
+.\dev.cmd
+```
+
+Open [the viewer](http://127.0.0.1:8000). Leave the terminal open and press
+Ctrl+C there to stop the server. If the viewer is already running, just open
+the link. To use another port, set `$env:PORT = "8001"` before starting it.
+
+If setup reports a missing `cairo.dll` in an existing `.venv\cairo` folder,
+stop the viewer, rename just that folder to `cairo.backup`, and run setup again.
+
+### macOS and Linux
 
 ```bash
 git clone https://github.com/Yytsi/floorplan-to-3d
