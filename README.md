@@ -16,6 +16,32 @@ Floor-plan structure extraction. A ResNet-UNet trained on [CubiCasa5K](https://g
 
 ## Try it locally
 
+### Windows (PowerShell, x64)
+
+If setup is complete, run `.\dev.cmd` from the repository folder and open
+[the viewer](http://127.0.0.1:8000). Leave the terminal open and press Ctrl+C
+to stop the server. The launcher uses the project's virtual environment
+directly, so you can skip activation.
+
+For a fresh clone, run these commands once in the repository folder. They
+install Cairo and its native dependencies inside `.venv` using micromamba.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[serve]"
+
+curl.exe -fL https://micro.mamba.pm/api/micromamba/win-64/latest -o .venv\micromamba.tar.bz2
+tar.exe -xjf .venv\micromamba.tar.bz2 -C .venv Library/bin/micromamba.exe
+.\.venv\Library\bin\micromamba.exe create --no-rc -y -r "$PWD\.venv\mamba" -p "$PWD\.venv\cairo" -c conda-forge "cairo=1.18.4" "libfreetype6=2.14.*" "libzlib=1.3.1"
+
+New-Item -ItemType Directory -Force weights | Out-Null
+curl.exe -fL https://huggingface.co/Yytsi/floorplan-to-3d-walls/resolve/main/best.safetensors -o weights\best.safetensors
+curl.exe -fL https://huggingface.co/Yytsi/floorplan-to-3d-walls/resolve/main/config.yaml -o weights\config.yaml
+.\dev.cmd
+```
+
+### macOS and Linux
+
 ```bash
 git clone https://github.com/Yytsi/floorplan-to-3d
 cd floorplan-to-3d
